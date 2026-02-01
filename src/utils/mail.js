@@ -23,7 +23,7 @@ const sendEmail = async (options) => {
 
     const mail = {
         from: "from@example.com",
-        to: options.to,
+        to: options.email,
         subject: options.subject,
         text: emailTexual,
         html: emailHTML
