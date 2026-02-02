@@ -3,7 +3,7 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import jwt from 'jsonwebtoken';
 
-export const verfiyJWT = asyncHandler(async (requestAnimationFrame,resizeBy,next)=>{
+export const verfiyJWT = asyncHandler(async (req,res,next)=>{
     const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "" )
 
     if(!token){
