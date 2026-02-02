@@ -190,8 +190,43 @@ const verifyEmail = asyncHandler(async (req,res) =>{
         )
 })
 
+const resendEmailVerification = asyncHandler(async (req,res) =>{
+    const user = await User.findById(req.user._id)
+
+    if(!user){
+        throw new ApiError(404, "User does not exist")
+    }
+    if(user.isEmailVerified){
+        throw new ApiError(409, "Email is already verified")
+    }
+
+    const {unHashedToken, hashedToken, tokenExpiry} = user.generateTemporaryToken()
+
+    user.emailVerificationToken = hashedToken
+    user.emailVerificationExpiry = tokenExpiry
+
+    await user.save({validateBeforeSave: false})
+
+    await sendEmail(
+        {
+            email: user?.email,
+            subject: "Please verify your Email",
+            mailgenContent: emailVerificationMailGenerator(
+                user.username,
+                `${req.protocol}://${req.get("host")}/api/v1/users/verify-email/${unHashedToken}`
+            ),
+
+
+        }
+    )
+
+    return res.status(200)
+                .json(
+                    new ApiResponse(200, {}, "Mail has been sent to user's email")
+                )
+})
 // const getCurrentUser = asyncHandler(async (req,res) =>{
     
 // })
 
-export {registerUser, login, logoutUser, getCurrentUser, verifyEmail} ;
+export {registerUser, login, logoutUser, getCurrentUser, verifyEmail, resendEmailVerification} ;
