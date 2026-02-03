@@ -1,6 +1,6 @@
 import {Router} from "express";
 
-import { registerUser, login, logoutUser, verifyEmail, refreshAccessToken, forgotPasswordRequest, resetForgotPassword } from "../controllers/auth.controller.js";
+import { registerUser, login, logoutUser, verifyEmail, refreshAccessToken, forgotPasswordRequest, resetForgotPassword, getCurrentUser } from "../controllers/auth.controller.js";
 import { validate } from "../middlewares/validator.middleware.js";
 import { userLoginValidor, userRegisterValidator, userForgotPasswordValidator, userResetForgotPasswordValidator } from "../validators/index.js";
 import {verifyJWT} from "../middlewares/auth.middlewares.js"
@@ -16,4 +16,5 @@ router.route("/reset-password/:resetToken").post(userResetForgotPasswordValidato
 
 //secure routes
 router.route("/logout").post(verifyJWT, logoutUser);
+router.route("/current-user").post(verifyJWT, getCurrentUser);
 export default router;
