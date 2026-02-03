@@ -2,7 +2,7 @@ import { User } from "../models/user.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
-import { sendEmail, emailVerificationMailGenerator } from "../utils/mail.js";
+import { sendEmail, emailVerificationMailGenerator, forgotPasswordMailGenerator } from "../utils/mail.js";
 import jwt from 'jsonwebtoken'
 
 const generateAccessAndRefreshTokens = async (userId) => {
@@ -273,8 +273,44 @@ const refreshAccessToken = asyncHandler(async (req,res) =>{
 
 
 })
+
+const forgotPasswordRequest = asyncHandler(async (req,res) =>{
+    const {email} = req.body
+
+    const user = User.findOne({email})
+
+    if(!user){
+        throw new ApiError(404, "User does not exist")
+    }
+
+    const {unHashedToken, hashedToken, tokenExpiry} = user.generateTemporaryToken()
+
+    user.forgotPasswordToken = hashedToken
+    user.forgotPasswordExpiry = tokenExpiry
+
+    user.save({validateBeforeSave: false})
+
+    await sendEmail({
+            email: user?.email,
+            subject: "Password Reset Request",
+            mailgenContent: forgotPasswordMailGenerator(
+                user.username,
+                `${process.env.FORGOT_PASSWORD_REDIRECT_URL}/${unHashedToken}`
+            ),
+
+
+        })
+    return res.status(200)
+              .json(
+                new ApiResponse(
+                    200,
+                    {},
+                    "Password reset mail has been sent to users email id"
+                )
+              )
+})
 // const getCurrentUser = asyncHandler(async (req,res) =>{
     
 // })
 
-export {registerUser, login, logoutUser, getCurrentUser, verifyEmail, resendEmailVerification, refreshAccessToken} ;
+export {registerUser, login, logoutUser, getCurrentUser, verifyEmail, resendEmailVerification, refreshAccessToken, forgotPasswordRequest} ;
