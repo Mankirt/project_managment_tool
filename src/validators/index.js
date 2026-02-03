@@ -40,7 +40,7 @@ const userLoginValidor = () =>{
     ]
 }
 
-const changeCurrentPasswordValidator = () =>{
+const userChangeCurrentPasswordValidator = () =>{
     return [
         body("oldPassword").notEmpty()
                            .withMessage("Old password is required"),
@@ -69,7 +69,7 @@ const userResetForgotPasswordValidator = () =>{
 export {
     userRegisterValidator,
     userLoginValidor,
-    changeCurrentPasswordValidator,
+    userChangeCurrentPasswordValidator,
     userForgotPasswordValidator,
     userResetForgotPasswordValidator
 }
