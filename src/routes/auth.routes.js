@@ -1,6 +1,6 @@
 import {Router} from "express";
 
-import { registerUser, login, logoutUser, verifyEmail } from "../controllers/auth.controller.js";
+import { registerUser, login, logoutUser, verifyEmail, refreshAccessToken } from "../controllers/auth.controller.js";
 import { validate } from "../middlewares/validator.middleware.js";
 import { userLoginValidor, userRegisterValidator } from "../validators/index.js";
 import {verifyJWT} from "../middlewares/auth.middlewares.js"
@@ -10,6 +10,7 @@ const router = Router();
 router.route("/register").post(userRegisterValidator(), validate, registerUser);
 router.route("/login").post(userLoginValidor(),validate,login);
 router.route("/verify-email/:verificationToken").get(verifyEmail);
+router.route("/refresh-token").post(refreshAccessToken);
 
 //secure routes
 router.route("/logout").post(verifyJWT, logoutUser);
