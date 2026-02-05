@@ -4,6 +4,8 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import { Project } from "../models/project.models.js";
 import { ProjectMember } from "../models/projectmember.models.js";
+import mongoose from "mongoose";
+import { UserRolesEnum } from "../utils/constants.js";
 
 const getProjects = asyncHandler( async (req, res) =>{
 
@@ -11,7 +13,24 @@ const getProjects = asyncHandler( async (req, res) =>{
 )
 
 const createProject = asyncHandler( async (req, res) =>{
+        const {name, description} = req.body
+        const project = await Project.create({
+                name,description, createdBy: new mongoose.Types.ObjectId(req.user._id)
+        });
 
+        await ProjectMember.create({
+                user: new mongoose.Types.ObjectId(req.user._id),
+                project: new mongoose.Types.ObjectId(project._id),
+                role: UserRolesEnum.ADMIN
+        })
+
+        return res.status(200)
+                  .json(
+                        new ApiResponse(200,
+                                        project,
+                                        "Project created successfully"
+                        )
+                  )
 }
 )
 
