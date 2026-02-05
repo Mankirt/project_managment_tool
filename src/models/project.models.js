@@ -19,4 +19,4 @@ const projectSchema = new Schema({
     {timestamps: true}
 )
 
-export const Porject = mongoose.model("Project", projectSchema)
+export const Project = mongoose.model("Project", projectSchema)
