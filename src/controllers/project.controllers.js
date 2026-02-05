@@ -136,11 +136,97 @@ const deleteProject = asyncHandler( async (req, res) =>{
 
 
 const addMembersToProject = asyncHandler( async (req, res) =>{
+        const {email, role} = req.body
+        const {projectId} = req.params
 
+        const user = await User.findOne({email})
+        if(!user){
+                throw new ApiError(404, "User does not exist")
+        }
+
+        await ProjectMember.findByIdAndUpdate({
+                        user: new mongoose.Types.ObjectId(user._id),
+                        project: new mongoose.Types.ObjectId(projectId)
+                },
+                {
+                        user: new mongoose.Types.ObjectId(user._id),
+                        project: new mongoose.Types.ObjectId(projectId),
+                        role: role
+                },
+                {
+                        new: true,
+                        upsert: true
+                }
+                )
+        return res.status(201)
+                  .json(
+                        new ApiResponse(201, {}, "Project member added successfully")
+                  )
 }
 )
 
 const getProjectMembers = asyncHandler( async (req, res) =>{
+        const {projectId} = req.params
+        const project = await Project.findById(projectId)
+        if (!project){
+                throw new ApiError(404, "Project not found")
+        }
+
+        const projectMembers = await ProjectMember.aggregate([
+                {
+                        $match:{
+                                project: new mongoose.Types.ObjectId(projectId)
+                        }
+                },
+                {
+                        $lookup:{
+                                from: "users",
+                                localField: "user",
+                                foreignField: "_id",
+                                as: "user",
+                                pipeline: [
+                                        {
+                                                $project:{
+                                                        _id : 1,
+                                                        username: 1,
+                                                        fullName: 1,
+                                                        avatar: 1
+                                                }
+                                        }
+                                ]
+                        }
+                },
+                {
+                        $addFields:{
+                                user: {
+                                        $arrayElemAt: ["$user", 0]
+                                }
+                        }
+                },
+                {
+
+                },
+                {
+                        $project:{
+                                project:1,
+                                user:1,
+                                role:1,
+                                createdAt:1,
+                                updatedAt: 1,
+                                _id:0
+                        }
+                }
+        ])
+
+        return res.status(200)
+                  .json(
+                        new ApiResponse(
+                                200,
+                                projectMembers,
+                                "Project Memebers fetched successfully"
+                        )
+                  )
+        
 
 }
 )
